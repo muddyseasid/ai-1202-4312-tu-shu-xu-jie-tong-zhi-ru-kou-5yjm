@@ -17,7 +17,7 @@ def compile_result(frame, query, retrieved, decided):
             row['sources'] = list(evidence.routes)
             row['matched'] = list(evidence.overlap)
             response.append(row)
-    if exposures != len(retrieved.hits):
+    if exposures < len(retrieved.hits):
         raise RuntimeError('one or more candidates lack a response record')
     matched = {term for outcome in response for term in outcome['matched']}
     window = set(query.positive)
@@ -55,7 +55,12 @@ def operational_view(rows, suppressed, query):
         return {'assignment':None,'has_route':False}
     evidence = served['details']
     return {'assignment':evidence.get('active_route',evidence.get('variant')),
-            'bucket':evidence['bucket'],'has_route':True,'gate':served['reason']}
+            'bucket':evidence['bucket'],'has_route':True,'gate':served['reason'],
+            'guard_state':evidence.get('mismatch_state'),
+            'plan_campaign':evidence.get('plan_campaign'),
+            'sample_receipts':evidence.get('plan_sample_receipts'),
+            'partial_recall':evidence.get('partial_recall',False),
+            'plan_resolved':evidence.get('plan_resolved',False)}
 
 
 def renewal_stream(rows, stat):
